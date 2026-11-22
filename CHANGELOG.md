@@ -2,6 +2,13 @@
 
 The three newest versions are in [README.md](README.md#whats-new); each release moves the oldest of them here.
 
+### 0.5.17: bigger game messages, and no silent refusals
+
+- **A game can send Koetama up to 256 KB at once** (was 64 KB). Games with several AI characters send long
+  descriptions of them, and four characters were already over the old limit.
+- **A message that's too big is now reported** in Koetama's log, with its size. Before, it was refused without a
+  word, and the characters it carried simply never answered.
+
 ### 0.5.16: fewer wasted requests for AI characters
 
 - **A game can end a character's turn with its action.** When a character starts something long ("gather 6 grass"),

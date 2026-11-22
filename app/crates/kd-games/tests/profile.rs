@@ -359,5 +359,10 @@ fn llm_games() {
     assert_eq!(hello["agent_state"], 8192, "and a line's state's most bytes (2048 before 0.5.18)");
     assert_eq!(hello["agent_persona"], 32768, "and a persona's most bytes (8192 before 0.5.19)");
     let plain: serde_json::Value = serde_json::from_str(&kd_games::api::hello(&kd_games::api::features(&off.profile))).unwrap();
+    assert!(plain.get("latest").is_none(), "the newest release not known yet: no field");
+    kd_games::api::set_latest("9.9.9");
+    let told: serde_json::Value = serde_json::from_str(&kd_games::api::hello(&kd_games::api::features(&off.profile))).unwrap();
+    assert_eq!(told["latest"], "9.9.9", "the update check's answer, with or without llm");
+    kd_games::api::set_latest("");
     assert!(plain.get("agent_functions").is_none() && plain.get("agent_state").is_none() && plain.get("agent_persona").is_none(), "no llm: no field");
 }

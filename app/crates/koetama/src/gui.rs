@@ -208,9 +208,14 @@ impl App {
             game_id: settings
                 .str("game")
                 .unwrap_or_else(|| kd_games::games()[0].id.to_string()),
-            check_at: settings
-                .bool("auto_update_check", true)
-                .then(|| Instant::now() + Duration::from_secs(3)),
+            check_at: {
+                // (the newest release the last check found, newer than this one: the games' hellos say it at once -
+                //  the check runs 3 s after start, often after a game's first feed)
+                if let Some(v) = settings.str("latest_release").filter(|v| kd_update::newer(v, kd_common::paths::VERSION)) {
+                    kd_games::api::set_latest(&v);
+                }
+                settings.bool("auto_update_check", true).then(|| Instant::now() + Duration::from_secs(3))
+            },
             settings,
             rt: None,
             where_text: String::new(),

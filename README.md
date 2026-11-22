@@ -256,6 +256,14 @@ MIT, see [LICENSE](LICENSE). The models and libraries Koetama uses are listed wi
 
 The three newest versions; every older one is in [CHANGELOG.md](CHANGELOG.md).
 
+### 0.5.20: mods can tell you when Koetama is out of date
+
+- **Koetama tells the game which version is the newest.** A mod can now show "a newer Koetama is out" from what
+  Koetama found in its own update check, instead of from a number built into the mod that goes stale.
+- **For mod makers:** the hello has `"latest"`, the newest released version Koetama knows (its own version when it
+  is up to date). It is left out while Koetama doesn't know: before the first update check of a fresh install, and
+  with `--cli`. PROTOCOL.md, "hello".
+
 ### 0.5.19: AI characters with more rules and more actions
 
 - **A character's description can be up to 32 KB** (was 8 KB): its personality and all the rules it plays by.
@@ -277,10 +285,3 @@ The three newest versions; every older one is in [CHANGELOG.md](CHANGELOG.md).
 - **For mod makers:** when the language model is on, the hello has `"agent_state": 8192`. Without it (Koetama
   0.5.17 and older) a `to_agent` line's `state` may be at most 2048 bytes; a longer one is dropped, not cut, so cut
   it to the hello's limit. PROTOCOL.md, "Large language models: agents".
-
-### 0.5.17: bigger game messages, and no silent refusals
-
-- **A game can send Koetama up to 256 KB at once** (was 64 KB). Games with several AI characters send long
-  descriptions of them, and four characters were already over the old limit.
-- **A message that's too big is now reported** in Koetama's log, with its size. Before, it was refused without a
-  word, and the characters it carried simply never answered.

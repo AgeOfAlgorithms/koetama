@@ -65,6 +65,11 @@ impl App {
                         }
                         Some(_) => "A new version is out (download page).".into(),
                     };
+                    // (the games' hellos say the newest release from now on - and the next start, until checked again)
+                    let latest = r.as_ref().map_or(kd_common::paths::VERSION.to_string(), |i| i.version.clone());
+                    kd_games::api::set_latest(&latest);
+                    self.settings.set("latest_release", latest);
+                    self.settings.save();
                     self.update = r;
                 }
                 UpdateMsg::Failed(e, quiet) => {

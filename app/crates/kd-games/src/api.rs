@@ -50,11 +50,22 @@ pub fn features(profile: &Profile) -> Vec<&'static str> {
     f
 }
 
+/// the newest Koetama released, as the update check found it ("": not known) - the hello's "latest", so a game can tell
+/// its players their Koetama is out of date (Proximity Comms asked, 2026-11-19)
+static LATEST: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+/// The newest Koetama released ("1.2.3"; "" not known): in each hello from now on.
+pub fn set_latest(version: &str) {
+    *LATEST.lock().unwrap_or_else(|e| e.into_inner()) = version.to_string();
+}
+
 /// {"type":"hello","app":..,"version":..,"protocol":2,"features":[..]}: first, each session. With "llm", also
 /// "agent_functions": the most functions an agent may have (feed::MAX_FUNCTIONS) - a game sends more than 16 (the
 /// limit before 0.5.15, and what a hello without the field means) only when this says it may - "agent_persona": the
 /// most bytes of an agent's persona (feed::MAX_PERSONA_BYTES; 8192 before 0.5.19 and without the field), and
 /// "agent_state": the most bytes of a line's `state` (feed::MAX_STATE_BYTES; 2048 before 0.5.18 and without the field).
+/// "latest" (0.5.20): the newest Koetama released, as the update check found it (set_latest) - left out while it is not
+/// known.
 pub fn hello(features: &[&str]) -> String {
     let f: Vec<String> = features.iter().map(|x| js(x)).collect();
     let extra = if features.contains(&"llm") {
@@ -67,6 +78,8 @@ pub fn hello(features: &[&str]) -> String {
     } else {
         String::new()
     };
+    let latest = LATEST.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let extra = if latest.is_empty() { extra } else { format!("{extra},\"latest\":{}", js(&latest)) };
     format!(
         "{{\"type\":\"hello\",\"app\":{},\"version\":{},\"protocol\":{PROTOCOL},\"features\":[{}]{extra}}}",
         js(paths::APP_NAME),

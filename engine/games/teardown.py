@@ -743,12 +743,13 @@ def json_secs(x):
     return t[:-2] if t.endswith('.0') else t
 
 
-def hello(features):
+def hello(features, latest=''):
     """first, each session; with "llm", "agent_functions": the most functions an agent may have (MAX_FUNCTIONS - a game
     sends more than 16 only when it is there), "agent_persona": a persona's most bytes (MAX_PERSONA_BYTES - 8192 when
-    it is not there), and "agent_state": a line's state's most bytes (MAX_STATE_BYTES - 2048 when it is not there)"""
+    it is not there), and "agent_state": a line's state's most bytes (MAX_STATE_BYTES - 2048 when it is not there);
+    "latest": the newest Koetama released, as the update check found it (left out when not known)"""
     extra = (',"agent_functions":%d,"agent_persona":%d,"agent_state":%d' % (MAX_FUNCTIONS, MAX_PERSONA_BYTES, MAX_STATE_BYTES)
-             if 'llm' in features else '')
+             if 'llm' in features else '') + (',"latest":%s' % _js(latest) if latest else '')
     return '{"type":"hello","app":%s,"version":%s,"protocol":%d,"features":%s%s}' % (
         _js(paths.APP_NAME), _js(paths.VERSION), PROTOCOL, _js(list(features)), extra)
 
